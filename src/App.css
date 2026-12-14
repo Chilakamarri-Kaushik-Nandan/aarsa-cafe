@@ -1,0 +1,65 @@
+.font-display {
+  font-family: "Playfair Display", Georgia, serif;
+}
+
+.font-editorial {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(48, 32, 24, 0.65) 0%,
+    rgba(23, 17, 14, 0.88) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(198, 161, 107, 0.2);
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, #E9DCC7 0%, #C6A16B 50%, #F4E6CE 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.luxury-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(198, 161, 107, 0.45) 50%,
+    transparent 100%
+  );
+}
+
+/* Subtle floating animation for cards and accents */
+@keyframes subtle-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-subtle-float {
+  animation: subtle-float 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-subtle-float {
+    animation: none;
+  }
+}
+
+/* Cinematic vignette overlay */
+.cinematic-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(23, 17, 14, 0.15) 0%,
+    rgba(23, 17, 14, 0.65) 65%,
+    rgba(23, 17, 14, 0.96) 100%
+  );
+}
