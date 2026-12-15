@@ -28,8 +28,6 @@ const LazyCoffeeIntro = lazy(() =>
   }))
 );
 
-const INTRO_SEEN_KEY = 'aarsa_intro_seen_session';
-
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -42,20 +40,10 @@ function AppShell() {
   const location = useLocation();
   const [showIntro, setShowIntro] = useState(() => {
     if (typeof window === 'undefined') return false;
-    try {
-      const seen = sessionStorage.getItem(INTRO_SEEN_KEY);
-      return !seen && window.location.pathname === '/';
-    } catch {
-      return window.location.pathname === '/';
-    }
+    return window.location.pathname === '/';
   });
 
   const handleFinishIntro = useCallback(() => {
-    try {
-      sessionStorage.setItem(INTRO_SEEN_KEY, '1');
-    } catch {
-      // ignore
-    }
     setShowIntro(false);
   }, []);
 

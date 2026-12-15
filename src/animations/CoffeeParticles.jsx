@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { createSoftGlowTexture } from './AnimationHelpers';
+import { getDustGlowTexture, getSteamGlowTexture } from './AnimationHelpers';
 
 /**
  * Subtle ambient champagne-gold dust particles floating in the spotlight.
@@ -22,15 +22,8 @@ export function AmbientGoldParticles({ count = 90 }) {
       spd[i] = 0.2 + ((i * 7) % 10) * 0.04;
     }
 
-    const tex = createSoftGlowTexture('rgba(233, 220, 199, 1)', 'rgba(198, 161, 107, 0)');
-    return { positions: pos, speeds: spd, texture: tex };
+    return { positions: pos, speeds: spd, texture: getDustGlowTexture() };
   }, [count]);
-
-  useEffect(() => {
-    return () => {
-      if (texture) texture.dispose();
-    };
-  }, [texture]);
 
   useFrame(({ clock }) => {
     if (!pointsRef.current) return;
@@ -74,25 +67,18 @@ export function SteamParticles({ intensityRef, count = 18 }) {
   const groupRef = useRef(null);
 
   const { sprites, texture } = useMemo(() => {
-    const tex = createSoftGlowTexture('rgba(233, 220, 199, 0.9)', 'rgba(233, 220, 199, 0)');
     const items = [];
     for (let i = 0; i < count; i += 1) {
       items.push({
         phase: i / count,
-        offsetX: (Math.sin(i * 2.1) * 0.28),
-        offsetZ: (Math.cos(i * 1.7) * 0.28),
+        offsetX: Math.sin(i * 2.1) * 0.28,
+        offsetZ: Math.cos(i * 1.7) * 0.28,
         speed: 0.22 + (i % 5) * 0.04,
         baseScale: 0.45 + (i % 4) * 0.14,
       });
     }
-    return { sprites: items, texture: tex };
+    return { sprites: items, texture: getSteamGlowTexture() };
   }, [count]);
-
-  useEffect(() => {
-    return () => {
-      if (texture) texture.dispose();
-    };
-  }, [texture]);
 
   useFrame(({ clock }) => {
     if (!groupRef.current) return;
@@ -119,7 +105,7 @@ export function SteamParticles({ intensityRef, count = 18 }) {
 
   return (
     <group ref={groupRef}>
-      {sprites.map((cfg, idx) => (
+      {sprites.map((_, idx) => (
         <sprite key={idx}>
           <spriteMaterial
             map={texture}

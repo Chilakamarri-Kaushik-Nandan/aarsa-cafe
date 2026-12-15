@@ -1,9 +1,13 @@
 import * as THREE from 'three';
 
+let cachedSteamTexture = null;
+let cachedDustTexture = null;
+
 /**
  * Creates a procedural soft radial texture for steam wisps and ambient dust.
  */
 export function createSoftGlowTexture(innerColor = 'rgba(255,255,255,1)', outerColor = 'rgba(255,255,255,0)') {
+  if (typeof document === 'undefined') return null;
   const size = 128;
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -29,6 +33,26 @@ export function createSoftGlowTexture(innerColor = 'rgba(255,255,255,1)', outerC
   const texture = new THREE.CanvasTexture(canvas);
   texture.needsUpdate = true;
   return texture;
+}
+
+export function getDustGlowTexture() {
+  if (!cachedDustTexture) {
+    cachedDustTexture = createSoftGlowTexture(
+      'rgba(233, 220, 199, 1)',
+      'rgba(198, 161, 107, 0)'
+    );
+  }
+  return cachedDustTexture;
+}
+
+export function getSteamGlowTexture() {
+  if (!cachedSteamTexture) {
+    cachedSteamTexture = createSoftGlowTexture(
+      'rgba(233, 220, 199, 0.9)',
+      'rgba(233, 220, 199, 0)'
+    );
+  }
+  return cachedSteamTexture;
 }
 
 /**
@@ -101,8 +125,8 @@ export function generateBeanConfigs(count = 22) {
     const baseRadius = 1.85 + ((i * 37) % 10) * 0.08;
     const baseY = -0.35 + (((i * 53) % 15) / 15) * 2.1;
 
-    const explodeRadius = 2.6 + ((i * 29) % 10) * 0.16;
-    const explodeY = -0.7 + (((i * 61) % 17) / 17) * 3.4;
+    const explodeRadius = 2.45 + ((i * 29) % 10) * 0.14;
+    const explodeY = -0.6 + (((i * 61) % 17) / 17) * 3.1;
 
     configs.push({
       id: i,
@@ -128,8 +152,8 @@ export function generateDropletConfigs(count = 30) {
   const configs = [];
   for (let i = 0; i < count; i += 1) {
     const angle = (i / count) * Math.PI * 2 + (i % 3) * 0.22;
-    const arcHeight = 1.45 + Math.sin(i * 1.7) * 0.95 + ((i % 4) * 0.22);
-    const radius = 0.75 + ((i * 19) % 12) * 0.15;
+    const arcHeight = 1.45 + Math.sin(i * 1.7) * 0.85 + ((i % 4) * 0.2);
+    const radius = 0.75 + ((i * 19) % 12) * 0.13;
 
     configs.push({
       id: i,
@@ -151,11 +175,22 @@ export function generateDropletConfigs(count = 30) {
   return configs;
 }
 
+export const INTRO_DURATION = 11.5;
+
 export const INTRO_PHASES = [
-  { id: 'A', label: 'Awakening', start: 0, end: 1.8 },
-  { id: 'B', label: 'The Vessel', start: 1.8, end: 4.2 },
-  { id: 'C', label: 'Suspension', start: 4.2, end: 7.4 },
-  { id: 'D', label: 'Equilibrium', start: 7.4, end: 10.0 },
-  { id: 'E', label: 'Reassembly', start: 10.0, end: 13.0 },
-  { id: 'F', label: 'Every Cup Tells a Story', start: 13.0, end: 14.6 },
+  { id: 'A', label: 'Awakening', start: 0, end: 1.2 },
+  { id: 'B', label: 'The Vessel', start: 1.2, end: 3.0 },
+  { id: 'C', label: 'Suspension', start: 3.0, end: 5.8 },
+  { id: 'D', label: 'Equilibrium', start: 5.8, end: 7.8 },
+  { id: 'E', label: 'Reassembly', start: 7.8, end: 10.2 },
+  { id: 'F', label: 'Every Cup Tells a Story', start: 10.2, end: 11.5 },
 ];
+
+export function getPhaseForTime(seconds) {
+  for (let i = INTRO_PHASES.length - 1; i >= 0; i -= 1) {
+    if (seconds >= INTRO_PHASES[i].start) {
+      return INTRO_PHASES[i];
+    }
+  }
+  return INTRO_PHASES[0];
+}
